@@ -16,7 +16,11 @@ function readProjectConfig() {
   const config = {}
   try {
     const raw = readFileSync(path.resolve(configDir, '../project.yml'), 'utf8')
-    for (const line of raw.split('\n')) {
+    const lines = raw.split('\n')
+    if (lines.length === 0) {
+      throw new Error('project.yml is empty or missing')
+    }
+    for (const line of lines) {
       const match = line.match(/^\s*([A-Za-z0-9_]+)\s*:\s*(.*)$/)
       if (match) {
         config[match[1]] = match[2].trim().replace(/^["']|["']$/g, '')
