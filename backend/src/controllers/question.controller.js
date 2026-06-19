@@ -90,8 +90,8 @@ export async function listPublishedFAQs(req, res, next) {
       .sort({ is_pinned: -1, title: 1 })
       .lean()
 
-
     const groupedByTag = new Map()
+    const allowedTagRegex = /^[a-z0-9]+(-[a-z0-9]+)*$/i;
 
     for (const faq of faqs) {
       const tags = getFaqTags(faq)
@@ -104,6 +104,9 @@ export async function listPublishedFAQs(req, res, next) {
       }
 
       for (const tag of tags) {
+if (!allowedTagRegex.test(tag)) {
+  throw new Error(`Invalid tag: ${tag}`);
+}
         const tagId = slugifyTag(tag)
 
         if (!groupedByTag.has(tagId)) {
@@ -119,9 +122,12 @@ export async function listPublishedFAQs(req, res, next) {
     }
 
     const tags = Array.from(groupedByTag.values())
-    const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
+const grouped = {}
+for (const tag of tags) {
+  grouped[tag.label] = tag.faqs
+}
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('listPublishedFAQs', { success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }

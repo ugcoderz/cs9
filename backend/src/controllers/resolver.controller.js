@@ -12,19 +12,21 @@ import {
 export async function getResolverQueue(req, res, next) {
   try {
     const { page, limit, skip } = getPagination(req.query)
-    const filter = { moderation_status: 'approved' }
-
-    if (req.query.category) {
-      filter.category = req.query.category
-    }
-    if (req.query.tag) {
-      filter.tags = req.query.tag
-    }
-    if (req.query.unanswered !== 'false') {
-      filter.status = 'unanswered'
-    } else {
-      filter.status = { $ne: 'removed' }
-    }
+const filter = { 
+  moderation_status: 'approved', 
+  category: req.query.category ? req.query.category : undefined, 
+  tags: req.query.tag ? req.query.tag : undefined, 
+  status: req.query.unanswered !== 'false' ? 'unanswered' : { $ne: 'removed' } 
+}
+// No changes needed here as the code is already using the literal object properties.
+// However, we need to ensure req.query.category and req.query.tag are sanitized to prevent property injection.
+const filterSanitized = {
+  moderation_status: 'approved',
+  category: typeof req.query.category === 'string' ? req.query.category : undefined,
+  tags: typeof req.query.tag === 'string' ? req.query.tag : undefined,
+  status: req.query.unanswered !== 'false' ? 'unanswered' : { $ne: 'removed' }
+}
+const filterToUse = filterSanitized;
 
     const sort =
       req.query.sort === 'newest'
