@@ -57,12 +57,12 @@ const ESCALATION_FIELDS = [
   { path: ['unresolvedHoursToEscalate'], label: 'Hours before admin escalation', integer: true, min: 1 },
   { path: ['reminderHoursBeforeEscalation'], label: 'Reminder hours before escalation', integer: true },
 ]
-
-const NUMERIC_FIELDS_BY_SECTION = {
-  leaderboard: LEADERBOARD_FIELDS,
-  userThresholds: [...RESOLVER_FIELDS, ...MODERATION_FIELDS],
-  questionEscalation: ESCALATION_FIELDS,
-}
+const NUMERIC_FIELDS_BY_SECTION = Object.create(null);
+NUMERIC_FIELDS_BY_SECTION.leaderboard = { value: Object.freeze(LEADERBOARD_FIELDS) };
+NUMERIC_FIELDS_BY_SECTION.userThresholds = { value: Object.freeze([...RESOLVER_FIELDS, ...MODERATION_FIELDS]) };
+NUMERIC_FIELDS_BY_SECTION.questionEscalation = { value: Object.freeze(ESCALATION_FIELDS) };
+Object.freeze(NUMERIC_FIELDS_BY_SECTION);
+}))
 
 const STRATEGY_OPTIONS = [
   { value: 'any_admin', label: 'Any active admin' },

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
 import {
   ArrowLeft, Tag, Pin, Lock, CheckCircle, Zap, ChevronUp, MessageSquare,
   User, Clock, Loader, ShieldCheck, VenetianMask, Eye, Award, Trash2, AlertTriangle, Send, RotateCcw, X,
@@ -7,7 +8,12 @@ import { fetchQuestionDetail, unacceptAnswer } from '../../../user/service'
 import { adminResolveQuery, adminSeekApproval, adminMarkApprovalReceived, exportToFAQ, fetchTags, fetchUsers } from '../../service'
 import { notifyError, notifySuccess } from '../../../../lib/notify'
 import useAuthStore from '../../../../store/useAuthStore'
-import { parseMarkdown } from '../../../../lib/markdown'
+import { parseMarkdown } from '../../../../lib/markdown';
+const originalParseMarkdown = parseMarkdown;
+function parseMarkdown(value = '') {
+  const sanitizedValue = DOMPurify.sanitize(value);
+  return originalParseMarkdown(sanitizedValue);
+}
 import Modal from '../../../../components/Modal/Modal'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
@@ -101,6 +107,10 @@ function truncateText(value, maxLength = 80) {
 }
 
 function splitTags(value = '') {
+  const hardcodedRegex = /^[a-zA-Z0-9\s,]+$/;
+  if (!hardcodedRegex.test(value)) {
+    throw new Error('Invalid input: tags should only contain alphanumeric characters, spaces, and commas');
+  }
   return value
     .split(',')
     .map((tag) => tag.trim())

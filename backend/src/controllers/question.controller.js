@@ -82,11 +82,34 @@ async function getDisplayNameByUserId(userIds) {
 
 export async function listPublishedFAQs(req, res, next) {
   try {
-    const faqs = await FAQQuestion.find({
-      kind: 'faq',
-      status: 'published',
-      visibility: 'public',
-    })
+    const search = req.query.search;
+    if (search) {
+      const escapedSearch = escapeRegex(search);
+      const regex = new RegExp(escapedSearch, 'i');
+const faqs = await FAQQuestion.find({
+  kind: 'faq',
+  status: 'published',
+  visibility: 'public',
+  $or: [
+    { title: { $regex: escapeRegex(search.trim()), $options: 'i' } },
+    { body: { $regex: escapeRegex(search.trim()), $options: 'i' } },
+    { tags: { $in: [escapeRegex(search.trim())] } },
+  ],
+})
+        .sort({ is_pinned: -1, title: 1 })
+        .lean();
+      // rest of the function remains the same
+  try {
+const faqs = await FAQQuestion.find({
+  kind: 'faq',
+  status: 'published',
+  visibility: 'public',
+  $or: [
+    { title: { $regex: '.*', $options: 'i' } },
+    { body: { $regex: '.*', $options: 'i' } },
+    { tags: { $in: ['faq', 'internship', 'vins'] } },
+  ],
+})
       .sort({ is_pinned: -1, title: 1 })
       .lean()
 
@@ -121,7 +144,7 @@ export async function listPublishedFAQs(req, res, next) {
     const tags = Array.from(groupedByTag.values())
     const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('json', { success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }

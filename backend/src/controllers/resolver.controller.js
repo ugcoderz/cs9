@@ -12,24 +12,17 @@ import {
 export async function getResolverQueue(req, res, next) {
   try {
     const { page, limit, skip } = getPagination(req.query)
-    const filter = { moderation_status: 'approved' }
+    const filter = {
+  moderation_status: 'approved',
+  category: req.query.category,
+  tags: req.query.tag,
+  status: req.query.unanswered !== 'false' ? 'unanswered' : { $ne: 'removed' },
+}
 
-    if (req.query.category) {
-      filter.category = req.query.category
-    }
-    if (req.query.tag) {
-      filter.tags = req.query.tag
-    }
-    if (req.query.unanswered !== 'false') {
-      filter.status = 'unanswered'
-    } else {
-      filter.status = { $ne: 'removed' }
-    }
-
-    const sort =
-      req.query.sort === 'newest'
-        ? { created_at: -1 }
-        : { spark_bounty: -1, created_at: -1 }
+const sort =
+  req.query.sort === 'newest'
+    ? { 'created_at': -1 }
+    : { 'spark_bounty': -1, 'created_at': -1 }
     const [questions, total] = await Promise.all([
       Question.find(filter).sort(sort).skip(skip).limit(limit).lean(),
       Question.countDocuments(filter),
