@@ -31,20 +31,30 @@ export async function getMyProfile(req, res, next) {
 export async function updateMyProfile(req, res, next) {
   try {
     const updates = {}
-    const fields = {
-      displayName: 'display_name',
-      bio: 'bio',
-      avatarUrl: 'avatar_url',
-      expertise: 'expertise',
-      location: 'location',
-      socialLinks: 'social_links',
-    }
+const fields = {
+  'displayName': 'display_name',
+  'bio': 'bio',
+  'avatarUrl': 'avatar_url',
+  'expertise': 'expertise',
+  'location': 'location',
+  'socialLinks': 'social_links',
+}
 
-    for (const [input, stored] of Object.entries(fields)) {
-      if (req.body[input] !== undefined) {
-        updates[stored] = req.body[input]
-      }
-    }
+const fields = {
+  'displayName': 'display_name',
+  'bio': 'bio',
+  'avatarUrl': 'avatar_url',
+  'expertise': 'expertise',
+  'location': 'location',
+  'socialLinks': 'social_links',
+}
+
+Object.keys(fields).forEach((key) => {
+  if (req.body[key]) {
+    updates[fields[key]] = req.body[key]
+  }
+})
+However, as `req.body[input]` still uses bracket notation with user input, we should change it to only allow specific fields to be updated.
 
     const profile = await UserProfile.findOneAndUpdate(
       { user_id: req.user.userId },

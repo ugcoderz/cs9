@@ -119,9 +119,16 @@ export async function listPublishedFAQs(req, res, next) {
     }
 
     const tags = Array.from(groupedByTag.values())
-    const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
+    const allowedTags = ['tag1', 'tag2']; // replace with actual allowed tags
+const grouped = {}
+for (const tag of tags) {
+  if (allowedTags.includes(tag.label)) {
+    const faqLabel = tag.label
+    grouped[faqLabel] = tag.faqs
+  }
+}
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('listPublishedFAQs', { success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }

@@ -5,6 +5,7 @@ import Button from '../../../../components/Button/Button'
 import { notifyError, notifySuccess } from '../../../../lib/notify'
 import { fetchFAQs, updateFAQ, deleteFAQ, createFAQ, fetchTags, createTag, renameTag, deleteTag } from '../../service'
 import { parseMarkdown } from '../../../../lib/markdown'
+import DOMPurify from 'dompurify';
 import { queryClient } from '../../../../lib/queryClient'
 
 const EMPTY_FORM = { title: '', body: '', tags: '' }
@@ -18,31 +19,25 @@ const INPUT_CLS = 'w-full rounded-lg border border-border bg-bg-primary px-4 py-
 // Convert HTML tags to Markdown for editing
 function htmlToMarkdown(html = '') {
   if (!html) return ''
-  let text = html
-  // Replace list items
+  let text = DOMPurify.sanitize(html);
   text = text.replace(/<li>\s*(.*?)\s*<\/li>/gi, '* $1\n')
-  // Replace headers
   text = text.replace(/<h1>\s*(.*?)\s*<\/h1>/gi, '# $1\n\n')
   text = text.replace(/<h2>\s*(.*?)\s*<\/h2>/gi, '## $1\n\n')
   text = text.replace(/<h3>\s*(.*?)\s*<\/h3>/gi, '### $1\n\n')
-  // Replace bold/italic/code
   text = text.replace(/<strong[^>]*>\s*(.*?)\s*<\/strong>/gi, '**$1**')
   text = text.replace(/<b[^>]*>\s*(.*?)\s*<\/b>/gi, '**$1**')
   text = text.replace(/<em[^>]*>\s*(.*?)\s*<\/em>/gi, '*$1*')
   text = text.replace(/<i[^>]*>\s*(.*?)\s*<\/i>/gi, '*$1*')
   text = text.replace(/<code[^>]*>\s*(.*?)\s*<\/code>/gi, '`$1`')
-  // Replace paragraphs and line breaks
   text = text.replace(/<p[^>]*>/gi, '')
   text = text.replace(/<\/p>/gi, '\n\n')
   text = text.replace(/<br\s*\/?>/gi, '\n')
-  // Strip any other tags
   text = text.replace(/<[^>]*>/g, '')
-  // Clean up entities
   text = text.replace(/&nbsp;/g, ' ')
   text = text.replace(/&amp;/g, '&')
   text = text.replace(/&lt;/g, '<')
   text = text.replace(/&gt;/g, '>')
-  return text.trim()
+  return DOMPurify.sanitize(text.trim())
 }
 
 // Sectioned create/edit FAQ modal — header (serif title + subtitle), grouped

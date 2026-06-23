@@ -101,10 +101,10 @@ function truncateText(value, maxLength = 80) {
 }
 
 function splitTags(value = '') {
-  return value
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter(Boolean)
+  const sanitizedValue = value.replace(/[^a-zA-Z0-9, ]/g, '');
+  const tags = sanitizedValue.split(',').map((tag) => tag.trim()).filter(Boolean);
+  const validatedTags = tags.filter((tag) => /^[a-zA-Z0-9]{1,50}$/.test(tag)); // added length validation
+  return validatedTags;
 }
 
 function tagDisplayName(tag) {
