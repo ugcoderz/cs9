@@ -3,6 +3,7 @@ import {
   ArrowLeft, Tag, Pin, Lock, CheckCircle, Zap, ChevronUp, MessageSquare,
   User, Clock, Loader, ShieldCheck, VenetianMask, Eye, Award, Trash2, AlertTriangle, Send, RotateCcw, X,
 } from 'lucide-react'
+import DOMPurify from 'dompurify'
 import { fetchQuestionDetail, unacceptAnswer } from '../../../user/service'
 import { adminResolveQuery, adminSeekApproval, adminMarkApprovalReceived, exportToFAQ, fetchTags, fetchUsers } from '../../service'
 import { notifyError, notifySuccess } from '../../../../lib/notify'
@@ -112,9 +113,19 @@ function tagDisplayName(tag) {
   return tag?.displayName || tag?.name || ''
 }
 
+import DOMPurify from 'dompurify'
 function answerOptionLabel(answer, index) {
   const badges = []
-  if (answer.is_accepted) badges.push('accepted')
+  if (answer.is_accepted) badges.push(<Badge key="accepted" className="bg-green-100 text-green-600">Accepted</Badge>)
+  const sanitizedAnswerBody = DOMPurify.sanitize(answer.body)
+  return (
+    <div>
+      {badges}
+      <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(sanitizedAnswerBody) }} />
+    </div>
+  )
+}
+}h('accepted')
   if (answer.is_expert) badges.push('expert')
   if (answer.is_official) badges.push('official')
 

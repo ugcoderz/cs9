@@ -95,13 +95,13 @@ export async function listPublishedFAQs(req, res, next) {
 
     for (const faq of faqs) {
       const tags = getFaqTags(faq)
-      const item = {
-        id: faq.question_id,
-        question: faq.title,
-        answer: faq.body,
-        tags,
-        updatedAt: faq.updated_at,
-      }
+const item = {
+  id: faq.question_id,
+  question: faq.title,
+  answer: faq.body,
+  tags: getFaqTags(faq),
+  updatedAt: faq.updated_at,
+}
 
       for (const tag of tags) {
         const tagId = slugifyTag(tag)
@@ -121,7 +121,7 @@ export async function listPublishedFAQs(req, res, next) {
     const tags = Array.from(groupedByTag.values())
     const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('faq-list', { success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }
