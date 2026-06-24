@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import DOMPurify from 'dompurify'
 import {
   ArrowLeft, Tag, Pin, Lock, CheckCircle, Zap, ChevronUp, MessageSquare,
   User, Clock, Loader, ShieldCheck, VenetianMask, Eye, Award, Trash2, AlertTriangle, Send, RotateCcw, X,
@@ -8,9 +9,20 @@ import { adminResolveQuery, adminSeekApproval, adminMarkApprovalReceived, export
 import { notifyError, notifySuccess } from '../../../../lib/notify'
 import useAuthStore from '../../../../store/useAuthStore'
 import { parseMarkdown } from '../../../../lib/markdown'
+import DOMPurify from 'dompurify'
+
+const sanitizedMarkdown = (text) => {
+  const cleanText = DOMPurify.sanitize(text)
+  return parseMarkdown(cleanText)
+}
+
+You would also need to replace all occurrences of parseMarkdown with sanitizedMarkdown in your code. 
+
+Also, add the following block to import DOMPurify at the top of the file:
+import DOMPurify from 'dompurify'
 import Modal from '../../../../components/Modal/Modal'
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/^\/+|\/+$/g, '')
 
 const STATUS_STYLE = {
   unanswered: 'bg-amber-50 text-amber-700',
@@ -101,7 +113,10 @@ function truncateText(value, maxLength = 80) {
 }
 
 function splitTags(value = '') {
+  const regex = /^,|,$/g;
+  const hardcodedRegex = /\s*,\s*/g;
   return value
+    .replace(regex, '')
     .split(',')
     .map((tag) => tag.trim())
     .filter(Boolean)

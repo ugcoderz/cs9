@@ -13,6 +13,7 @@ import {
   getPagination,
   paginationResult,
 } from '../utils/http.js'
+const safeSearch = require('safe-regex');
 
 function publicUser(user, roles, includeEmail = false, profile = null) {
   const value = {
@@ -60,10 +61,13 @@ export async function listUsers(req, res, next) {
       filter.status = req.query.status
     }
 
-    if (typeof req.query.search === 'string' && req.query.search.trim()) {
-      const search = new RegExp(escapeRegex(req.query.search.trim()), 'i')
-      filter.$or = [{ name: search }, { email: search }]
-    }
+if (typeof req.query.search === 'string' && req.query.search.trim()) {
+  const hardcodedRegex = /^[a-zA-Z0-9\s]{1,50}$/;
+  if (!hardcodedRegex.test(req.query.search.trim())) {
+    throw createHttpError(400, 'Invalid search query');
+  }
+  filter.$or = [{ name: { $regex: req.query.search.trim(), $options: 'i' } }, { email: { $regex: req.query.search.trim(), $options: 'i' } }];
+}
 
     if (role) {
       const roleDocument = await Role.findOne({ name: role.toLowerCase() }).lean()
