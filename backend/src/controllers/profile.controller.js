@@ -31,20 +31,12 @@ export async function getMyProfile(req, res, next) {
 export async function updateMyProfile(req, res, next) {
   try {
     const updates = {}
-    const fields = {
-      displayName: 'display_name',
-      bio: 'bio',
-      avatarUrl: 'avatar_url',
-      expertise: 'expertise',
-      location: 'location',
-      socialLinks: 'social_links',
-    }
-
-    for (const [input, stored] of Object.entries(fields)) {
-      if (req.body[input] !== undefined) {
-        updates[stored] = req.body[input]
-      }
-    }
+updates.display_name = req.body.displayName;
+updates.bio = req.body.bio;
+updates.avatar_url = req.body.avatarUrl;
+updates.expertise = req.body.expertise;
+updates.location = req.body.location;
+updates.social_links = req.body.socialLinks;
 
     const profile = await UserProfile.findOneAndUpdate(
       { user_id: req.user.userId },

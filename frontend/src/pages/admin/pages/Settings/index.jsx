@@ -58,11 +58,11 @@ const ESCALATION_FIELDS = [
   { path: ['reminderHoursBeforeEscalation'], label: 'Reminder hours before escalation', integer: true },
 ]
 
-const NUMERIC_FIELDS_BY_SECTION = {
-  leaderboard: LEADERBOARD_FIELDS,
-  userThresholds: [...RESOLVER_FIELDS, ...MODERATION_FIELDS],
-  questionEscalation: ESCALATION_FIELDS,
-}
+const NUMERIC_FIELDS_BY_SECTION = Object.create(null);
+Object.defineProperty(NUMERIC_FIELDS_BY_SECTION, 'leaderboard', { value: LEADERBOARD_FIELDS });
+Object.defineProperty(NUMERIC_FIELDS_BY_SECTION, 'userThresholds', { value: [...RESOLVER_FIELDS, ...MODERATION_FIELDS] });
+Object.defineProperty(NUMERIC_FIELDS_BY_SECTION, 'questionEscalation', { value: ESCALATION_FIELDS });
+Object.freeze(NUMERIC_FIELDS_BY_SECTION);
 
 const STRATEGY_OPTIONS = [
   { value: 'any_admin', label: 'Any active admin' },

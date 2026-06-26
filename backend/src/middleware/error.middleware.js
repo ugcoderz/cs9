@@ -6,7 +6,7 @@ export function notFound(req, _res, next) {
 }
 
 export function errorHandler(error, _req, res, _next) {
-  console.error(`[error] ${error.message}`, error.stack ?? '')
+  console.error('[error] %s %s', String(error.message), String(error.stack))
   let statusCode = error.statusCode || error.status || 500
   let message = error.message || 'Internal server error'
 
