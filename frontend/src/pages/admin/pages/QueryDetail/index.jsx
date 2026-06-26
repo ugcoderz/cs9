@@ -101,10 +101,17 @@ function truncateText(value, maxLength = 80) {
 }
 
 function splitTags(value = '') {
-  return value
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter(Boolean)
+  const sanitizedValue = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  try {
+    new RegExp(sanitizedValue);
+    return sanitizedValue
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter(Boolean)
+  } catch (e) {
+    console.error('Invalid regex pattern:', e);
+    return [];
+  }
 }
 
 function tagDisplayName(tag) {

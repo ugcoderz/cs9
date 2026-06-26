@@ -60,10 +60,16 @@ export async function listUsers(req, res, next) {
       filter.status = req.query.status
     }
 
-    if (typeof req.query.search === 'string' && req.query.search.trim()) {
-      const search = new RegExp(escapeRegex(req.query.search.trim()), 'i')
-      filter.$or = [{ name: search }, { email: search }]
-    }
+if (typeof req.query.search === 'string' && req.query.search.trim()) {
+  const search = req.query.search.trim();
+  const regex = /^[a-zA-Z0-9\s]+$/;
+  if (regex.test(search)) {
+    const escapedSearch = escapeRegex(search);
+    filter.$or = [{ name: { $regex: escapedSearch, $options: 'i' } }, { email: { $regex: escapedSearch, $options: 'i' } }];
+  } else {
+    throw createHttpError(400, 'Invalid search query');
+  }
+}
 
     if (role) {
       const roleDocument = await Role.findOne({ name: role.toLowerCase() }).lean()

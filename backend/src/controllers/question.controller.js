@@ -114,14 +114,27 @@ export async function listPublishedFAQs(req, res, next) {
           })
         }
 
-        groupedByTag.get(tagId).faqs.push(item)
+if (typeof tagId === 'string' && typeof item === 'object') {
+  const sanitizedTagId = escapeRegex(tagId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const sanitizedItem = { ...item };
+  if (Object.keys(sanitizedItem).every(key => ['string', 'number', 'object'].includes(typeof sanitizedItem[key]))) {
+    if (!groupedByTag.has(sanitizedTagId)) {
+      throw new Error(`Tag ${sanitizedTagId} not found in groupedByTag`);
+    }
+    groupedByTag.get(sanitizedTagId).faqs.push(sanitizedItem)
+  }
+}
       }
     }
 
     const tags = Array.from(groupedByTag.values())
     const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('listPublishedFAQs', { success: true, tags, faqs: grouped, total: faqs.length })
+  } catch (error) {
+    next(error)
+  }
+}ess: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }
