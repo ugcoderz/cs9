@@ -30,21 +30,21 @@ export async function getMyProfile(req, res, next) {
 
 export async function updateMyProfile(req, res, next) {
   try {
-    const updates = {}
-    const fields = {
-      displayName: 'display_name',
-      bio: 'bio',
-      avatarUrl: 'avatar_url',
-      expertise: 'expertise',
-      location: 'location',
-      socialLinks: 'social_links',
-    }
+const updates = {
+  display_name: req.body.displayName,
+  bio: req.body.bio,
+  avatar_url: req.body.avatarUrl,
+  expertise: req.body.expertise,
+  location: req.body.location,
+  social_links: req.body.socialLinks,
+}
 
-    for (const [input, stored] of Object.entries(fields)) {
-      if (req.body[input] !== undefined) {
-        updates[stored] = req.body[input]
-      }
-    }
+if (req.body.displayName !== undefined) updates.display_name = req.body.displayName;
+if (req.body.bio !== undefined) updates.bio = req.body.bio;
+if (req.body.avatarUrl !== undefined) updates.avatar_url = req.body.avatarUrl;
+if (req.body.expertise !== undefined) updates.expertise = req.body.expertise;
+if (req.body.location !== undefined) updates.location = req.body.location;
+if (req.body.socialLinks !== undefined) updates.social_links = req.body.socialLinks;
 
     const profile = await UserProfile.findOneAndUpdate(
       { user_id: req.user.userId },

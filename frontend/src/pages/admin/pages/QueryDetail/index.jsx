@@ -7,7 +7,15 @@ import { fetchQuestionDetail, unacceptAnswer } from '../../../user/service'
 import { adminResolveQuery, adminSeekApproval, adminMarkApprovalReceived, exportToFAQ, fetchTags, fetchUsers } from '../../service'
 import { notifyError, notifySuccess } from '../../../../lib/notify'
 import useAuthStore from '../../../../store/useAuthStore'
-import { parseMarkdown } from '../../../../lib/markdown'
+import { parseMarkdown } from '../../../../lib/markdown';
+import DOMPurify from 'dompurify';
+const parseMarkdownSanitized = (value) => {
+  const cleanHtml = DOMPurify.sanitize(value, {
+    ALLOWED_TAGS: ['p', 'span', 'br', 'strong', 'em', 'u', 'ol', 'ul', 'li', 'a'],
+    ALLOWED_ATTR: ['href']
+  });
+  return cleanHtml;
+}
 import Modal from '../../../../components/Modal/Modal'
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
@@ -101,10 +109,23 @@ function truncateText(value, maxLength = 80) {
 }
 
 function splitTags(value = '') {
-  return value
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter(Boolean)
+  const regex = /^[\w\s,]+$/;
+  if (regex.test(value)) {
+    const tags = value
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+    return tags.map((tag) => {
+      try {
+        new RegExp(`^${tag}$`);
+        return tag;
+      } catch (e) {
+        return '';
+      }
+    }).filter(Boolean);
+  } else {
+    return []
+  }
 }
 
 function tagDisplayName(tag) {

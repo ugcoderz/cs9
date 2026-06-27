@@ -12,19 +12,12 @@ import {
 export async function getResolverQueue(req, res, next) {
   try {
     const { page, limit, skip } = getPagination(req.query)
-    const filter = { moderation_status: 'approved' }
-
-    if (req.query.category) {
-      filter.category = req.query.category
-    }
-    if (req.query.tag) {
-      filter.tags = req.query.tag
-    }
-    if (req.query.unanswered !== 'false') {
-      filter.status = 'unanswered'
-    } else {
-      filter.status = { $ne: 'removed' }
-    }
+const filter = {
+  moderation_status: 'approved',
+  category: req.query.category,
+  tags: req.query.tag,
+  status: req.query.unanswered !== 'false' ? 'unanswered' : { $ne: 'removed' },
+}
 
     const sort =
       req.query.sort === 'newest'
@@ -48,11 +41,14 @@ export async function getResolverQueue(req, res, next) {
 export async function getResolverStats(req, res, next) {
   try {
     const createdAt = getCreatedAtFilter(req.query.from, req.query.to)
-    const filter = { author_id: req.user.userId, ...(createdAt && { created_at: createdAt }) }
-    const sparkFilter = {
-      user_id: req.user.userId,
-      ...(createdAt && { created_at: createdAt }),
-    }
+const filter = {
+  author_id: req.user.userId,
+  created_at: createdAt,
+}
+const sparkFilter = {
+  user_id: req.user.userId,
+  created_at: createdAt,
+}
 
     const [answersCount, acceptedAnswersCount, spark, profile] = await Promise.all([
       Answer.countDocuments(filter),
@@ -81,16 +77,21 @@ export async function getResolverStats(req, res, next) {
 
 export async function updateResolverExpertise(req, res, next) {
   try {
-    const updates = {}
+const updates = {
+  expertise: req.body.expertise,
+  categories: req.body.categories,
+  tags: req.body.tags,
+}
 
-    for (const field of ['expertise', 'categories', 'tags']) {
-      if (req.body[field] !== undefined) {
-        if (!Array.isArray(req.body[field])) {
-          throw createHttpError(400, `${field} must be an array`)
-        }
-        updates[field] = req.body[field]
-      }
-    }
+if (updates.expertise !== undefined && !Array.isArray(updates.expertise)) {
+  throw createHttpError(400, 'expertise must be an array')
+}
+if (updates.categories !== undefined && !Array.isArray(updates.categories)) {
+  throw createHttpError(400, 'categories must be an array')
+}
+if (updates.tags !== undefined && !Array.isArray(updates.tags)) {
+  throw createHttpError(400, 'tags must be an array')
+}
 
     const profile = await UserProfile.findOneAndUpdate(
       { user_id: req.user.userId },
