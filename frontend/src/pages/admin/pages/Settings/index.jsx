@@ -58,11 +58,11 @@ const ESCALATION_FIELDS = [
   { path: ['reminderHoursBeforeEscalation'], label: 'Reminder hours before escalation', integer: true },
 ]
 
-const NUMERIC_FIELDS_BY_SECTION = {
-  leaderboard: LEADERBOARD_FIELDS,
-  userThresholds: [...RESOLVER_FIELDS, ...MODERATION_FIELDS],
-  questionEscalation: ESCALATION_FIELDS,
-}
+const NUMERIC_FIELDS_BY_SECTION = Object.freeze({
+  leaderboard: Object.freeze(LEADERBOARD_FIELDS),
+  userThresholds: Object.freeze([...RESOLVER_FIELDS, ...MODERATION_FIELDS]),
+  questionEscalation: Object.freeze(ESCALATION_FIELDS),
+})
 
 const STRATEGY_OPTIONS = [
   { value: 'any_admin', label: 'Any active admin' },

@@ -12,19 +12,12 @@ import {
 export async function getResolverQueue(req, res, next) {
   try {
     const { page, limit, skip } = getPagination(req.query)
-    const filter = { moderation_status: 'approved' }
-
-    if (req.query.category) {
-      filter.category = req.query.category
-    }
-    if (req.query.tag) {
-      filter.tags = req.query.tag
-    }
-    if (req.query.unanswered !== 'false') {
-      filter.status = 'unanswered'
-    } else {
-      filter.status = { $ne: 'removed' }
-    }
+const filter = { 
+  moderation_status: 'approved', 
+  ...(req.query.category && { category: req.query.category }), 
+  ...(req.query.tag && { tags: req.query.tag }), 
+  ...(req.query.unanswered !== 'false' ? { status: 'unanswered' } : { status: { $ne: 'removed' } })
+}
 
     const sort =
       req.query.sort === 'newest'
