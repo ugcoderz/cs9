@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
 import { FileText, Pencil, Trash2, Loader, AlertTriangle, ChevronLeft, ChevronRight, Plus, Tag, Save, X } from 'lucide-react'
 import Modal from '../../../../components/Modal/Modal'
 import Button from '../../../../components/Button/Button'
@@ -115,10 +116,10 @@ function FaqFormModal({ open, onClose, title, subtitle, form, setForm, onSubmit,
                 placeholder="Detail the step-by-step process or policy here… Markdown is supported."
               />
             ) : (
-              <div
-                className="markdown-body min-h-[148px] w-full rounded-lg border border-border bg-bg-primary px-4 py-3 text-[13px] text-text-secondary overflow-y-auto leading-6 [&_a]:text-brand [&_a]:underline"
-                dangerouslySetInnerHTML={{ __html: parseMarkdown(form.body) || '<em class="text-text-muted">Nothing to preview</em>' }}
-              />
+<div
+  className="markdown-body min-h-[148px] w-full rounded-lg border border-border bg-bg-primary px-4 py-3 text-[13px] text-text-secondary overflow-y-auto leading-6 [&_a]:text-brand [&_a]:underline"
+  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(parseMarkdown(form.body) || '<em class="text-text-muted">Nothing to preview</em>') }}
+/>
             )}
           </div>
           <div className="group">

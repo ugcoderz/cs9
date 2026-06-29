@@ -98,7 +98,8 @@ function setValue(source, path, value) {
   const next = clone(source)
   let cursor = next
   path.slice(0, -1).forEach((key) => {
-    cursor[key] = cursor[key] || {}
+    cursor[key] = Object.create(null)
+    Object.freeze(cursor[key])
     cursor = cursor[key]
   })
   cursor[path[path.length - 1]] = value

@@ -19,12 +19,15 @@ import {
 } from '../utils/http.js'
 
 function slugifyTag(tag) {
+  const regex = /^&/g;
+  const regex2 = /[^a-z0-9]+/g;
+  const regex3 = /^-+|-+$/g;
   return String(tag)
     .trim()
     .toLowerCase()
-    .replace(/&/g, 'and')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'general'
+    .replace(regex, 'and')
+    .replace(regex2, '-')
+    .replace(regex3, '') || 'general'
 }
 
 function normalizeTags(tags) {
@@ -121,7 +124,7 @@ export async function listPublishedFAQs(req, res, next) {
     const tags = Array.from(groupedByTag.values())
     const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('question', { success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }
