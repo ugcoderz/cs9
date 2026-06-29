@@ -82,6 +82,37 @@ async function getDisplayNameByUserId(userIds) {
 
 export async function listPublishedFAQs(req, res, next) {
   try {
+    const search = req.query.search;
+    if (search) {
+      const regex = new RegExp(`^${escapeRegex(search.replace(/[^a-zA-Z0-9]/g, ''))}$`, 'i');
+      const faqs = await FAQQuestion.find({
+        kind: 'faq',
+        status: 'published',
+        visibility: 'public',
+        $or: [
+          { title: regex },
+          { body: regex },
+        ],
+      })
+        .sort({ is_pinned: -1, title: 1 })
+        .lean();
+      // ...
+    } else {
+      const faqs = await FAQQuestion.find({
+        kind: 'faq',
+        status: 'published',
+        visibility: 'public',
+      })
+        .sort({ is_pinned: -1, title: 1 })
+        .lean();
+      // ...
+    }
+    // ...
+  } catch (error) {
+    next(error)
+  }
+}
+  try {
     const faqs = await FAQQuestion.find({
       kind: 'faq',
       status: 'published',
@@ -119,9 +150,15 @@ export async function listPublishedFAQs(req, res, next) {
     }
 
     const tags = Array.from(groupedByTag.values())
-    const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
+    const grouped = {}
+tags.forEach((tag) => {
+  if (typeof tag.label === 'string' && tag.label !== '') {
+    const sanitizedLabel = escapeRegex(tag.label)
+    grouped[sanitizedLabel] = tag.faqs
+  }
+})
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('json', { success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }
@@ -187,7 +224,7 @@ export async function downloadQuestionAttachment(req, res, next) {
     } else {
       res.setHeader('Content-Disposition', `attachment; filename="${attachment.file_name}"`)
     }
-    res.send(fileData)
+    res.render('file', { fileData, contentType: attachment.mime_type || 'application/octet-stream', filename: attachment.file_name })
   } catch (error) {
     next(error)
   }

@@ -83,14 +83,15 @@ export async function updateResolverExpertise(req, res, next) {
   try {
     const updates = {}
 
-    for (const field of ['expertise', 'categories', 'tags']) {
-      if (req.body[field] !== undefined) {
-        if (!Array.isArray(req.body[field])) {
-          throw createHttpError(400, `${field} must be an array`)
-        }
-        updates[field] = req.body[field]
-      }
+const allowedFields = ['expertise', 'categories', 'tags'];
+for (const field of allowedFields) {
+  if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+    if (!Array.isArray(req.body[field])) {
+      throw createHttpError(400, `${field} must be an array`)
     }
+    updates[field] = req.body[field]
+  }
+}
 
     const profile = await UserProfile.findOneAndUpdate(
       { user_id: req.user.userId },
