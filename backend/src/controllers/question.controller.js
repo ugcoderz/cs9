@@ -82,49 +82,98 @@ async function getDisplayNameByUserId(userIds) {
 
 export async function listPublishedFAQs(req, res, next) {
   try {
-    const faqs = await FAQQuestion.find({
-      kind: 'faq',
-      status: 'published',
-      visibility: 'public',
-    })
-      .sort({ is_pinned: -1, title: 1 })
-      .lean()
+    const search = req.query.search;
+    if (search) {
+      const escapedSearch = escapeRegex(search);
+      const regex = new RegExp(escapedSearch, 'i');
+      const faqs = await FAQQuestion.find({
+        kind: 'faq',
+        status: 'published',
+        visibility: 'public',
+        $or: [
+          { title: { $regex: regex } },
+          { body: { $regex: regex } },
+        ],
+      })
+        .sort({ is_pinned: -1, title: 1 })
+        .lean();
 
+      const groupedByTag = new Map()
 
-    const groupedByTag = new Map()
+      for (const faq of faqs) {
+        const tags = getFaqTags(faq)
+const item = {
+  id: faq.question_id,
+  question: faq.title,
+  answer: faq.body,
+  tags: tags,
+  updatedAt: faq.updated_at,
+}
 
-    for (const faq of faqs) {
-      const tags = getFaqTags(faq)
-      const item = {
-        id: faq.question_id,
-        question: faq.title,
-        answer: faq.body,
-        tags,
-        updatedAt: faq.updated_at,
+        for (const tag of tags) {
+          const tagId = slugifyTag(tag)
+
+          if (!groupedByTag.has(tagId)) {
+            groupedByTag.set(tagId, {
+              id: tagId,
+              label: tag,
+              faqs: [],
+            })
+          }
+
+          groupedByTag.get(tagId).faqs.push(item)
+        }
       }
 
-      for (const tag of tags) {
-        const tagId = slugifyTag(tag)
+      const tags = Array.from(groupedByTag.values())
+      const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
 
-        if (!groupedByTag.has(tagId)) {
-          groupedByTag.set(tagId, {
-            id: tagId,
-            label: tag,
-            faqs: [],
-          })
+      res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    } else {
+      const faqs = await FAQQuestion.find({
+        kind: 'faq',
+        status: 'published',
+        visibility: 'public',
+      })
+        .sort({ is_pinned: -1, title: 1 })
+        .lean()
+
+      const groupedByTag = new Map()
+
+      for (const faq of faqs) {
+        const tags = getFaqTags(faq)
+        const item = {
+          id: faq.question_id,
+          question: faq.title,
+          answer: faq.body,
+          tags,
+          updatedAt: faq.updated_at,
         }
 
-        groupedByTag.get(tagId).faqs.push(item)
+        for (const tag of tags) {
+          const tagId = slugifyTag(tag)
+
+          if (!groupedByTag.has(tagId)) {
+            groupedByTag.set(tagId, {
+              id: tagId,
+              label: tag,
+              faqs: [],
+            })
+          }
+
+          groupedByTag.get(tagId).faqs.push(item)
+        }
       }
+
+      const tags = Array.from(groupedByTag.values())
+      const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
+
+      res.json({ success: true, tags: JSON.stringify(tags), faqs: JSON.stringify(grouped), total: faqs.length })
     }
-
-    const tags = Array.from(groupedByTag.values())
-    const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
-
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }
+}
 }
 
 function isAdmin(req) {

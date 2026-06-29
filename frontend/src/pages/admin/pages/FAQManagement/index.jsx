@@ -5,6 +5,7 @@ import Button from '../../../../components/Button/Button'
 import { notifyError, notifySuccess } from '../../../../lib/notify'
 import { fetchFAQs, updateFAQ, deleteFAQ, createFAQ, fetchTags, createTag, renameTag, deleteTag } from '../../service'
 import { parseMarkdown } from '../../../../lib/markdown'
+import DOMPurify from 'dompurify';
 import { queryClient } from '../../../../lib/queryClient'
 
 const EMPTY_FORM = { title: '', body: '', tags: '' }
@@ -115,10 +116,10 @@ function FaqFormModal({ open, onClose, title, subtitle, form, setForm, onSubmit,
                 placeholder="Detail the step-by-step process or policy here… Markdown is supported."
               />
             ) : (
-              <div
-                className="markdown-body min-h-[148px] w-full rounded-lg border border-border bg-bg-primary px-4 py-3 text-[13px] text-text-secondary overflow-y-auto leading-6 [&_a]:text-brand [&_a]:underline"
-                dangerouslySetInnerHTML={{ __html: parseMarkdown(form.body) || '<em class="text-text-muted">Nothing to preview</em>' }}
-              />
+<div
+  className="markdown-body min-h-[148px] w-full rounded-lg border border-border bg-bg-primary px-4 py-3 text-[13px] text-text-secondary overflow-y-auto leading-6 [&_a]:text-brand [&_a]:underline"
+  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(parseMarkdown(form.body) || '<em class="text-text-muted">Nothing to preview</em>') }}
+/>
             )}
           </div>
           <div className="group">
