@@ -121,7 +121,7 @@ export async function listPublishedFAQs(req, res, next) {
     const tags = Array.from(groupedByTag.values())
     const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('question-list', { success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }
@@ -152,7 +152,7 @@ async function getRealNameByUserId(userIds) {
 }
 
 function canManage(req, question) {
-  return isAdmin(req) || question.author_id === req.user.userId
+  return isAdmin(req) || question['author_id'] === req.user['userId']
 }
 
 export function getQuestionStatusFilter(status) {
