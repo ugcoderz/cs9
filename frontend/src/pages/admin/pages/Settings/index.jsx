@@ -95,14 +95,15 @@ function getValue(source, path) {
 }
 
 function setValue(source, path, value) {
-  const next = clone(source)
+  const next = Object.freeze(Object.create(null))
+  Object.assign(next, clone(source))
   let cursor = next
   path.slice(0, -1).forEach((key) => {
-    cursor[key] = cursor[key] || {}
+    cursor[key] = cursor[key] || Object.freeze({})
     cursor = cursor[key]
   })
   cursor[path[path.length - 1]] = value
-  return next
+  return Object.freeze(next)
 }
 
 function validateAndBuildPayload(section, values) {

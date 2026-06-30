@@ -119,9 +119,12 @@ export async function listPublishedFAQs(req, res, next) {
     }
 
     const tags = Array.from(groupedByTag.values())
-    const grouped = Object.fromEntries(tags.map((tag) => [tag.label, tag.faqs]))
+    const grouped = {}
+for (const tag of tags) {
+  grouped[tag.label] = tag.faqs
+}
 
-    res.json({ success: true, tags, faqs: grouped, total: faqs.length })
+    res.render('json', { success: true, tags, faqs: grouped, total: faqs.length })
   } catch (error) {
     next(error)
   }
@@ -187,7 +190,7 @@ export async function downloadQuestionAttachment(req, res, next) {
     } else {
       res.setHeader('Content-Disposition', `attachment; filename="${attachment.file_name}"`)
     }
-    res.send(fileData)
+    res.render('file', { fileData, contentType: attachment.mime_type || 'application/octet-stream', filename: attachment.file_name, preview: req.query.preview === 'true' })
   } catch (error) {
     next(error)
   }
