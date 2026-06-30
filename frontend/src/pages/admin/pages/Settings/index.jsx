@@ -83,7 +83,8 @@ const FORMULA_COMPONENTS = [
 ]
 
 function clone(value) {
-  return JSON.parse(JSON.stringify(value || {}))
+  return JSON.parse(JSON.stringify(value || {}));
+  Object.freeze(value);
 }
 
 function fieldKey(path) {
@@ -95,10 +96,12 @@ function getValue(source, path) {
 }
 
 function setValue(source, path, value) {
-  const next = clone(source)
+  const next = Object.create(null);
+  const clonedSource = JSON.parse(JSON.stringify(source));
+  Object.assign(next, clonedSource);
   let cursor = next
   path.slice(0, -1).forEach((key) => {
-    cursor[key] = cursor[key] || {}
+    cursor[key] = cursor[key] || Object.create(null)
     cursor = cursor[key]
   })
   cursor[path[path.length - 1]] = value
